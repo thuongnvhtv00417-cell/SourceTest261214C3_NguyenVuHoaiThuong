@@ -1,0 +1,20 @@
+#!/bin/sh
+# Automatically push commits to origin after git commit succeeds.
+
+if [ "${AUTO_PUSH_SKIP_HOOK:-0}" = "1" ]; then
+  exit 0
+fi
+
+branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+if [ -z "$branch" ] || [ "$branch" = "HEAD" ]; then
+  exit 0
+fi
+
+echo "[post-commit] Auto-pushing '$branch' to origin..."
+if git push origin "$branch"; then
+  echo "[post-commit] Pushed '$branch' to origin."
+else
+  echo "[post-commit] Warning: auto-push failed (offline or auth required). Run 'git push origin $branch' later." >&2
+fi
+
+exit 0
